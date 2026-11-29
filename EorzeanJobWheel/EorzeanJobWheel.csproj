@@ -3,13 +3,17 @@
   <PropertyGroup>
     <Version>0.0.0.1</Version>
     <!-- Manifest fields (see https://github.com/goatcorp/DalamudPackager/blob/827d88dc/DalamudPackager/DalamudPackager.cs#L420) -->
-    <Author>your name here</Author>
-    <Name>Sample Plugin</Name>
-    <Punchline>A short one-liner that shows up in /xlplugins.</Punchline>
+    <Author>youugotssponged</Author>
+    <Name>Eorzean Job Wheel</Name>
+    <Punchline>A wheel-spin randomizer plugin that selects and swaps to a class for you to play when you are indecisive.</Punchline>
     <Description>A brief overview of what your plugin does, highlighting its key features.
 This is shown when the user expands the plugin entry in /xlplugins.</Description>
-    <RepoUrl>https://github.com/goatcorp/SamplePlugin</RepoUrl>
-    <Tags>sample;plugin;goats</Tags>
+    <RepoUrl>https://github.com/youugotssponged/EorzeanJobWheel</RepoUrl>
+    <Tags>selection;random;wheel;plugin;class;job</Tags>
+  </PropertyGroup>
+
+  <PropertyGroup>
+      <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>
