@@ -1,25 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Dalamud.NET.Sdk/15.0.0">
   <PropertyGroup>
-    <Version>0.0.0.1</Version>
+    <Version>1.0.0.0</Version>
     <!-- Manifest fields (see https://github.com/goatcorp/DalamudPackager/blob/827d88dc/DalamudPackager/DalamudPackager.cs#L420) -->
     <Author>youugotssponged</Author>
     <Name>Eorzean Job Wheel</Name>
-    <Punchline>A wheel-spin randomizer plugin that selects and swaps to a class for you to play when you are indecisive.</Punchline>
-    <Description>A brief overview of what your plugin does, highlighting its key features.
-This is shown when the user expands the plugin entry in /xlplugins.</Description>
+    <Punchline>Can't decide what to play? Spin a wheel to pick your job.</Punchline>
+    <Description>Can't decide what to play? Spin the wheel and let it pick one of your jobs.
+Choose which jobs go on the wheel, see their levels, and switch to the winner's gearset automatically.
+Use /jobwheel to open the wheel and /jobwheel config for settings.</Description>
     <RepoUrl>https://github.com/youugotssponged/EorzeanJobWheel</RepoUrl>
-    <Tags>selection;random;wheel;plugin;class;job</Tags>
+    <!-- Used by the plugin installer when the local images/icon.png isn't picked up. Only works once pushed to master. -->
+    <IconUrl>https://raw.githubusercontent.com/youugotssponged/EorzeanJobWheel/master/EorzeanJobWheel/images/icon.png</IconUrl>
+    <Tags>random;wheel;job;class;gearset;fun;utility</Tags>
   </PropertyGroup>
 
   <PropertyGroup>
       <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
+  <!-- Plugin installer icon. Dalamud looks for images/icon.png next to the plugin dll. -->
   <ItemGroup>
-    <Content Include="..\Data\goat.png">
+    <Content Include="images\icon.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      <Visible>false</Visible>
     </Content>
   </ItemGroup>
 </Project>

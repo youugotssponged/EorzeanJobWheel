@@ -43,12 +43,14 @@ namespace EorzeanJobWheel.Services
 
                 name = ServiceHelpers.Capitalize(name);
 
-                bool isCombat = row.JobIndex > 0;
+                // Limited jobs (Blue Mage) are kept and filtered later by a setting.
+                // They may not have a JobIndex, so they count as combat jobs regardless.
+                bool isLimited = row.IsLimitedJob;
+                bool isCombat = row.JobIndex > 0 || isLimited;
                 bool isCrafterGatherer = row.DohDolJobIndex >= 0;
 
-                // Skip non-combat jobs including limited
-                // Base jobs (i.e. Conjuror base of White Mage) is not included either
-                if (!isCombat || isCrafterGatherer || row.IsLimitedJob)
+                // Skip crafters, gatherers and base classes (i.e. Conjurer, base of White Mage)
+                if (!isCombat || isCrafterGatherer)
                 {
                     continue;
                 }
@@ -57,28 +59,20 @@ namespace EorzeanJobWheel.Services
                     row.RowId,
                     name,
                     row.Abbreviation.ToString(),
-                    ServiceHelpers.ToRole(row.Role),
+                    ServiceHelpers.ToRole(row.Role, row.PrimaryStat),
                     _jobIconOffsetId + row.RowId,
                     isCombat,
-                    row.ExpArrayIndex
+                    row.ExpArrayIndex,
+                    row.UIPriority,
+                    isLimited
                 );
 
                 _jobs.Add(newEntry);
             }
 
-            // Sort by -> Combat, role, name
-            _jobs.Sort((a, b) =>
-            {
-                var c = b.IsCombat.CompareTo(a.IsCombat);
-                
-                if (c != 0) 
-                { 
-                    return c; 
-                }
-                
-                c = a.Role.CompareTo(b.Role);
-                return c != 0 ? c : string.CompareOrdinal(a.Name, b.Name);
-            });
+            // Same order as in game: tanks, healers, melee, physical ranged, casters,
+            // and within each role the order the jobs were added (PLD, WAR, DRK, GNB...)
+            _jobs.Sort((a, b) => a.UiPriority.CompareTo(b.UiPriority));
 
             _pluginLog.Information("JobService loaded {Count} jobs", _jobs.Count);
         }
@@ -121,6 +115,35 @@ namespace EorzeanJobWheel.Services
         public bool IsUnlocked(uint jobId)
         {
             return GetLevel(jobId) > 0;
+        }
+
+        /// <summary>
+        /// Jobs that belong on the wheel with the current settings.
+        /// </summary>
+        public List<JobEntry> GetWheelJobs(Configuration config)
+        {
+            var result = new List<JobEntry>();
+            foreach (var job in _jobs)
+            {
+                if (!config.IsJobEnabled(job.Id))
+                {
+                    continue;
+                }
+
+                if (job.IsLimited && !config.IncludeLimitedJobs)
+                {
+                    continue;
+                }
+
+                if (config.OnlyUnlockedJobs && !IsUnlocked(job.Id))
+                {
+                    continue;
+                }
+
+                result.Add(job);
+            }
+
+            return result;
         }
     }
 }

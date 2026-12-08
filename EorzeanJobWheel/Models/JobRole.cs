@@ -1,10 +1,12 @@
 namespace EorzeanJobWheel.Models;
 
+// Declaration order is the order roles are listed in the UI
 public enum JobRole
 {
-    None,
     Tank,
+    Healer,
     Melee,
-    Ranged,
-    Healer
+    PhysicalRanged,
+    MagicalRanged,
+    None
 }

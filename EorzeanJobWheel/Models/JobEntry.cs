@@ -7,5 +7,7 @@ public sealed record JobEntry(
     JobRole Role,
     uint IconId,
     bool IsCombat,
-    int ExpIndex
+    int ExpIndex,
+    byte UiPriority, // The game's own display order (character window, gearset list)
+    bool IsLimited   // Limited jobs such as Blue Mage
 );
