@@ -1,78 +1,70 @@
-> ⚠️ **Don't click Fork!**
-> 
-> This is a GitHub Template repo. If you want to use this for a plugin, [use this template][new-repo] to make a new repo!
->
-> ![image](https://github.com/goatcorp/SamplePlugin/assets/16760685/d9732094-e1ed-4769-a70b-58ed2b92580c)
+# Eorzean Job Wheel
 
-# SamplePlugin
+Can't decide what to play? Spin the wheel and let it pick one of your jobs.
 
-[![Use This Template badge](https://img.shields.io/badge/Use%20This%20Template-0?logo=github&labelColor=grey)][new-repo]
+A Dalamud plugin for FINAL FANTASY XIV that puts your jobs on a spinning wheel, lands on one at random, and can switch you straight into that job's gearset.
 
+![Eorzean Job Wheel](EorzeanJobWheel/images/icon.png)
 
-Simple example plugin for Dalamud.
+## Features
 
-This is not designed to be the simplest possible example, but it is also not designed to cover everything you might want to do. For more detailed questions, come ask in [the Discord](https://discord.gg/holdshift).
+- **A wheel of your jobs**: every combat job, coloured by role, with its job icon.
+- **Choose what's on the wheel**: tick jobs on or off individually or by role, and see each job's level beside it.
+- **Only unlocked jobs**: optionally leave off jobs your character hasn't unlocked yet.
+- **Limited jobs**: optionally include Blue Mage.
+- **Automatic gearset switching**: when the wheel stops, it changes into your gearset for that job (the highest item level one if you have several). It won't try during combat, duties, cutscenes, crafting or gathering.
+- **Tension**: the wheel slows down and teeters on the edge of a job before deciding. Choose Calm, Normal or Dramatic, or turn the teeter off.
+- **Jumble**: shuffle the order of the jobs on the wheel.
 
-## Main Points
+Every job on the wheel has the same chance of being picked. The winner is chosen when you press Spin; the animation only decides how it gets there.
 
-* Simple functional plugin
-  * Slash command
-  * Main UI
-  * Settings UI
-  * Image loading
-  * Plugin json
-* Simple, slightly-improved plugin configuration handling
-* Project organization
-  * Copies all necessary plugin files to the output directory
-    * Does not copy dependencies that are provided by dalamud
-    * Output directory can be zipped directly and have exactly what is required
-  * Hides data files from visual studio to reduce clutter
-    * Also allows having data files in different paths than VS would usually allow if done in the IDE directly
+## Installing
 
+Once the plugin is available in the official Dalamud repository:
 
-The intention is less that any of this is used directly in other projects, and more to show how similar things can be done.
+1. Type `/xlplugins` in chat to open the plugin installer.
+2. Search for **Eorzean Job Wheel** and click **Install**.
+3. Type `/jobwheel` to open the wheel.
 
-## How To Use
+While the plugin is in testing, enable **Get plugin testing builds** in `/xlsettings` > Experimental to see it in the installer.
 
-### Getting Started
+## Commands
 
-To begin, [clone this template repository][new-repo] to your own GitHub account. This will automatically bring in everything you need to get a jumpstart on development. You do not need to fork this repository unless you intend to contribute modifications to it.
+| Command | What it does |
+|---|---|
+| `/jobwheel` | Open the wheel |
+| `/jobwheel config` | Open settings |
 
-Be sure to also check out the [Dalamud Developer Docs][dalamud-docs] for helpful information about building your own plugin. The Developer Docs includes helpful information about all sorts of things, including [how to submit][submit] your newly-created plugin to the official repository. Assuming you use this template repository, the provided project build configuration and license are already chosen to make everything a breeze.
+The wheel and settings can also be opened from the plugin's entry in `/xlplugins`.
 
-[new-repo]: https://github.com/new?template_name=SamplePlugin&template_owner=goatcorp
-[dalamud-docs]: https://dalamud.dev
-[submit]: https://dalamud.dev/plugin-publishing/submission
+## Settings
 
-### Prerequisites
+| Setting | Default |
+|---|---|
+| Only include unlocked jobs | On |
+| Include limited jobs (Blue Mage) | Off |
+| Switch to the job's gearset when the wheel stops | On |
+| Spin time | 5 seconds |
+| Teeter on the edge before stopping | On |
+| Tension | Normal |
 
-SamplePlugin assumes all the following prerequisites are met:
+## Troubleshooting
 
-* XIVLauncher, FINAL FANTASY XIV, and Dalamud have all been installed and the game has been run with Dalamud at least once.
-* XIVLauncher is installed to its default directories and configurations.
-  * If a custom path is required for Dalamud's dev directory, it must be set with the `DALAMUD_HOME` environment variable.
-* A .NET Core 8 SDK has been installed and configured, or is otherwise available. (In most cases, the IDE will take care of this.)
+| Problem | Fix |
+|---|---|
+| The wheel is empty | Log in to a character, or tick some jobs in `/jobwheel config`. With "Only include unlocked jobs" on, jobs you haven't unlocked are left off. |
+| "You have no gearset for …" | Save a gearset for that job in the game's Gear Set menu. |
+| "Can't change gearset right now" | The game doesn't allow gearset changes in combat, duties, cutscenes, crafting or gathering. Change job manually once you're free. |
+| Job levels look wrong | Click **Refresh levels** in settings. Levels also refresh when you log in and each time you spin. |
 
-### Building
+## Building
 
-1. Open up `SamplePlugin.sln` in your C# editor of choice (likely [Visual Studio](https://visualstudio.microsoft.com) or [JetBrains Rider](https://www.jetbrains.com/rider/)).
-2. Build the solution. By default, this will build a `Debug` build, but you can switch to `Release` in your IDE.
-3. The resulting plugin can be found at `SamplePlugin/bin/x64/Debug/SamplePlugin.dll` (or `Release` if appropriate.)
+1. Install XIVLauncher and a recent .NET SDK, and run the game with Dalamud at least once.
+2. Open `EorzeanJobWheel.slnx` in Visual Studio or Rider, or run `dotnet build`.
+3. The plugin is built to `EorzeanJobWheel/bin/x64/Debug/EorzeanJobWheel.dll`.
+4. In game, open `/xlsettings` > Experimental and add the full path to that dll under Dev Plugin Locations.
+5. Enable the plugin from `/xlplugins` > Dev Tools > Installed Dev Plugins.
 
-### Activating in-game
+## License
 
-1. Launch the game and use `/xlsettings` in chat or `xlsettings` in the Dalamud Console to open up the Dalamud settings.
-    * In here, go to `Experimental`, and add the full path to the `SamplePlugin.dll` to the list of Dev Plugin Locations.
-2. Next, use `/xlplugins` (chat) or `xlplugins` (console) to open up the Plugin Installer.
-    * In here, go to `Dev Tools > Installed Dev Plugins`, and the `SamplePlugin` should be visible. Enable it.
-3. You should now be able to use `/pmycommand` (chat) or `pmycommand` (console)!
-
-Note that you only need to add it to the Dev Plugin Locations once (Step 1); it is preserved afterwards. You can disable, enable, or load your plugin on startup through the Plugin Installer.
-
-### Reconfiguring for your own uses
-
-Replace all references to `SamplePlugin` in all the files and filenames with your desired name, then start building the plugin of your dreams. You'll figure it out 😁
-
-Dalamud will load the JSON file (by default, `SamplePlugin/SamplePlugin.json`) next to your DLL and use it for metadata, including the description for your plugin in the Plugin Installer. Make sure to update this with information relevant to _your_ plugin!
-
-All participation in this repository is governed by our [Code of Conduct](https://dalamud.dev/code-of-conduct). If you used AI tooling at any point, review the [AI Usage Policy](https://dalamud.dev/plugin-publishing/ai-policy) and disclose your level of AI use. Entirely AI-generated submissions will be rejected, and undisclosed AI use may result in a ban.
+[AGPL-3.0](LICENSE.md)
