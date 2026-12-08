@@ -35,10 +35,9 @@ public sealed class Plugin : IDalamudPlugin
     {
         Configuration = PluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
 
-        // Plain classes rather than Dalamud IoC: [PluginService] only injects Dalamud's own services.
-        // Services must exist before the windows, which read them in their constructors.
+        // Created before the windows, which read them in their constructors
         JobService = new JobService(DataManager, Log);
-        GearsetService = new GearsetService(Framework, Condition, Log);
+        GearsetService = new GearsetService(Framework, Condition);
 
         ConfigWindow = new ConfigWindow(this);
         MainWindow = new MainWindow(this);
@@ -55,13 +54,12 @@ public sealed class Plugin : IDalamudPlugin
         PluginInterface.UiBuilder.OpenConfigUi += ToggleConfigUi;
         PluginInterface.UiBuilder.OpenMainUi += ToggleMainUi;
 
-        // Levels are per character, so reload them when someone logs in
+        // Levels are per character
         ClientState.Login += JobService.RefreshLevels;
     }
 
     public void Dispose()
     {
-        // Unregister all actions to not leak anything during disposal of plugin
         PluginInterface.UiBuilder.Draw -= WindowSystem.Draw;
         PluginInterface.UiBuilder.OpenConfigUi -= ToggleConfigUi;
         PluginInterface.UiBuilder.OpenMainUi -= ToggleMainUi;

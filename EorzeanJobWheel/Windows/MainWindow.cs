@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using System.Runtime.InteropServices;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Colors;
 using Dalamud.Interface.Utility;
@@ -21,10 +22,10 @@ public class MainWindow : Window, IDisposable
     private readonly GearsetService gearsetService;
     private readonly WheelSpinner spinner = new();
 
-    // The jobs on the wheel. Frozen while spinning so settings changes can't move the segments.
+    // Frozen while spinning so settings changes can't move the segments
     private List<JobEntry> wheelJobs = [];
 
-    // Shuffled job order from the Jumble button, or null for the game's order
+    // Null means the game's order
     private List<uint>? jumbledOrder;
     private readonly Random random = new();
 
@@ -32,7 +33,7 @@ public class MainWindow : Window, IDisposable
     private string statusMessage = string.Empty;
     private Vector4 statusColor = ImGuiColors.DalamudWhite;
 
-    // Pointer "flick" each time a segment edge passes under it
+    // The pointer flicks each time a segment edge passes under it
     private int lastPointerIndex = -1;
     private float pointerKick;
 
@@ -79,7 +80,6 @@ public class MainWindow : Window, IDisposable
         var avail = ImGui.GetContentRegionAvail();
         var wheelSize = MathF.Max(50f, MathF.Min(avail.X, avail.Y - footerHeight));
 
-        // Centre the wheel horizontally
         ImGui.SetCursorPosX(ImGui.GetCursorPosX() + ((avail.X - wheelSize) / 2f));
         var origin = ImGui.GetCursorScreenPos();
         ImGui.Dummy(new Vector2(wheelSize, wheelSize));
@@ -98,7 +98,6 @@ public class MainWindow : Window, IDisposable
 
     private void DrawHeader()
     {
-        // While spinning, show the job under the pointer to build anticipation
         string text;
         if (spinner.IsSpinning && wheelJobs.Count > 0)
         {
@@ -147,6 +146,11 @@ public class MainWindow : Window, IDisposable
                 Jumble();
             }
 
+            if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
+            {
+                ImGui.SetTooltip("Shuffle the order of the jobs on the wheel");
+            }
+
             if (jumbledOrder != null)
             {
                 ImGui.SameLine();
@@ -156,11 +160,6 @@ public class MainWindow : Window, IDisposable
                     ClearResult();
                 }
             }
-        }
-
-        if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled) && jumbledOrder == null)
-        {
-            ImGui.SetTooltip("Shuffle the order of the jobs on the wheel");
         }
 
         ImGui.SameLine();
@@ -216,7 +215,6 @@ public class MainWindow : Window, IDisposable
         var edgeColor = ImGui.GetColorU32(new Vector4(0.08f, 0.08f, 0.1f, 1f));
         var settled = !spinner.IsSpinning && landedJob != null;
 
-        // Segments
         for (var i = 0; i < count; i++)
         {
             var job = wheelJobs[i];
@@ -251,7 +249,6 @@ public class MainWindow : Window, IDisposable
                 drawList.AddLine(center, center + Polar(a0, radius), edgeColor, 2f);
             }
 
-            // Icon
             var mid = (a0 + a1) / 2f;
             var chord = 2f * radius * 0.7f * MathF.Sin(MathF.Min(segAngle, MathF.PI) / 2f);
             var iconSize = MathF.Min(radius * 0.24f, chord * 0.85f);
@@ -261,7 +258,6 @@ public class MainWindow : Window, IDisposable
             drawList.AddImage(icon.Handle, iconCenter - half, iconCenter + half);
         }
 
-        // Rim and hub
         drawList.AddCircle(center, radius, edgeColor, 96, 4f);
         drawList.AddCircleFilled(center, radius * 0.12f, edgeColor, 32);
         drawList.AddCircle(center, radius * 0.12f, ImGui.GetColorU32(ImGuiColors.DalamudGrey), 32, 2f);
@@ -316,9 +312,6 @@ public class MainWindow : Window, IDisposable
             case EquipResult.Blocked:
                 SetStatus("Can't change gearset right now (combat, duty, etc.).", ImGuiColors.DalamudYellow);
                 break;
-            default:
-                SetStatus("Couldn't change gearset. See /xllog.", ImGuiColors.DalamudRed);
-                break;
         }
     }
 
@@ -327,10 +320,10 @@ public class MainWindow : Window, IDisposable
         var before = wheelJobs.ConvertAll(j => j.Id);
         var order = new List<uint>(before);
 
-        // Shuffle until it actually looks different
+        // Reshuffle if it came out unchanged
         do
         {
-            random.Shuffle(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(order));
+            random.Shuffle(CollectionsMarshal.AsSpan(order));
         }
         while (order.SequenceEqual(before));
 
@@ -339,7 +332,7 @@ public class MainWindow : Window, IDisposable
         ApplyJumbledOrder();
     }
 
-    // Sorts the wheel into the jumbled order. Jobs enabled since the jumble go on the end.
+    // Jobs enabled since the jumble go on the end
     private void ApplyJumbledOrder()
     {
         if (jumbledOrder == null)
@@ -358,7 +351,6 @@ public class MainWindow : Window, IDisposable
         wheelJobs.Sort((a, b) => jumbledOrder.IndexOf(a.Id).CompareTo(jumbledOrder.IndexOf(b.Id)));
     }
 
-    // The highlighted winner would point at the wrong job once the order changes
     private void ClearResult()
     {
         landedJob = null;

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
@@ -51,13 +52,13 @@ public class ConfigWindow : Window, IDisposable
 
         if (ImGui.Button("Enable all"))
         {
-            SetAll(_ => true);
+            SetAllJobs(true);
         }
 
         ImGui.SameLine();
         if (ImGui.Button("Disable all"))
         {
-            SetAll(_ => false);
+            SetAllJobs(false);
         }
 
         ImGui.SameLine();
@@ -149,11 +150,11 @@ public class ConfigWindow : Window, IDisposable
         }
     }
 
-    private void DrawJobGroup(string groupId, string title, Vector4 color, System.Collections.Generic.List<JobEntry> jobs)
+    private void DrawJobGroup(string groupId, string title, Vector4 color, List<JobEntry> jobs)
     {
         using var id = ImRaii.PushId(groupId);
 
-        // Header checkbox toggles the whole role
+        // Header checkbox toggles the whole group
         var allOn = jobs.All(j => configuration.IsJobEnabled(j.Id));
         if (ImGui.Checkbox("##role", ref allOn))
         {
@@ -193,7 +194,6 @@ public class ConfigWindow : Window, IDisposable
             ImGui.AlignTextToFramePadding();
             ImGui.Text(job.Name);
 
-            // Level text, right-aligned in a fixed column
             ImGui.SameLine(240 * ImGuiHelpers.GlobalScale);
             var level = jobService.GetLevel(job.Id);
             if (level > 0)
@@ -209,11 +209,11 @@ public class ConfigWindow : Window, IDisposable
         ImGui.Spacing();
     }
 
-    private void SetAll(Func<JobEntry, bool> enabled)
+    private void SetAllJobs(bool enabled)
     {
         foreach (var job in jobService.Jobs)
         {
-            configuration.SetJobEnabled(job.Id, enabled(job));
+            configuration.SetJobEnabled(job.Id, enabled);
         }
 
         configuration.Save();
